@@ -1,0 +1,25 @@
+# Tripwire keeper (launch/tripwire.mjs keeper): watches the canary, trips the wire, sweeps armed wallets.
+# Written, NOT installed. Install with ops/install-services.sh after the deployment (docs/MAINNET.md, step 6).
+# It holds one small hot wallet that only pays gas. It controls nothing: anyone can do what it does.
+[Unit]
+Description=Cerberus tripwire keeper (Elysium)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__REPO__
+ExecStart=/usr/bin/node launch/tripwire.mjs keeper --live \
+  --rpc https://rpc.montramarkets.xyz \
+  --keys __HOME__ --key __HOME__/keeper.key \
+  --interval 6
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

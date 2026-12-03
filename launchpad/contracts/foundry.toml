@@ -1,0 +1,20 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+test = "test"
+solc_version = "0.8.26"
+optimizer = true
+optimizer_runs = 800
+via_ir = true
+evm_version = "cancun"
+fs_permissions = [{ access = "read", path = "./test/vectors" }]
+ffi = true
+# the fork test deploys the vault from the main contracts project
+allow_paths = ["../../contracts/src"]
+remappings = ["vault/=../../contracts/src/"]
+
+[fmt]
+line_length = 120
+tab_width = 4
+bracket_spacing = false

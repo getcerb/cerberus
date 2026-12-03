@@ -1,0 +1,9 @@
+{
+  "name": "Cerberus",
+  "symbol": "CERB",
+  "description": "Cerberus is a hash-signature toolkit on Elysium: hash-signature lockboxes, in-vault swaps, signed launches and an ECDSA tripwire. CERB is a standard Montra token paired with HYPE.",
+  "image": "https://getcerb.xyz/cerb-coin.png",
+  "website": "https://getcerb.xyz",
+  "external_url": "https://getcerb.xyz",
+  "twitter": "https://x.com/getcerber"
+}

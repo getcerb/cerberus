@@ -1,0 +1,21 @@
+{
+  "chainId": 99901,
+  "contracts": {
+    "vault": {
+      "address": "0x659540220abE3b51D5F5e0bF018e8C7D9b6dEc00",
+      "block": 16439744
+    },
+    "swap": {
+      "address": "0xB4a2eB0B3A8ae5E05d9067833613dd8c6aFeDA55",
+      "block": 16439815
+    },
+    "tripwire": {
+      "address": "0xCe21E0B2a37aE67A2bd25E7f8132CfA226215640",
+      "block": 16439913
+    },
+    "launchpad": {
+      "address": "0xf716BEF68C60560383aE308aF89Bc37Cde73A457",
+      "block": 16439977
+    }
+  }
+}

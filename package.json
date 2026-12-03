@@ -1,0 +1,26 @@
+{
+  "name": "cerberus",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:contracts": "cd contracts && forge test --no-match-contract Fork",
+    "test:swap-fork": "cd contracts && forge test --match-contract CerberusSwapFork --fork-url https://rpc.montramarkets.xyz",
+    "test:launchpad": "cd launchpad/contracts && forge test",
+    "test:e2e": "node launch/test/elysium-e2e.mjs",
+    "test:wots": "node launch/test/wots-e2e.mjs",
+    "test:browser": "node launch/test/site-elysium-e2e.mjs",
+    "rehearse": "node launch/test/mainnet-rehearsal.mjs"
+  },
+  "dependencies": {
+    "@scure/bip39": "^1.6.0",
+    "@uniswap/v3-sdk": "^3.31.5",
+    "@uniswap/v4-sdk": "^2.4.1",
+    "ethers": "^6.17.0",
+    "viem": "^2.57.0"
+  },
+  "devDependencies": {
+    "playwright": "1.63"
+  },
+  "description": "Hash-signature vault, in-vault swap, tripwire and signed launches on Elysium (working name: Cerberus)",
+  "license": "MIT"
+}

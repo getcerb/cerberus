@@ -1,0 +1,32 @@
+# Gasless relayer for the Cerberus vault and swap (launch/swap.mjs relayer).
+# Written, NOT installed. Install with ops/install-services.sh after the deployment (docs/MAINNET.md, step 6).
+# It holds one small hot wallet that only pays gas. It cannot change a recipient, an amount or a route.
+[Unit]
+Description=Cerberus gasless relayer (Elysium)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__REPO__
+# services.env: CERB_TOKEN=0x.. (the coin, once launched; leave empty before), RELAY_ORIGINS=https://your.site
+EnvironmentFile=__HOME__/services.env
+ExecStart=/usr/bin/node launch/swap.mjs relayer --live \
+  --rpc https://rpc.montramarkets.xyz \
+  --keys __HOME__ --key __HOME__/relayer.key \
+  --launchpad ${CERB_LAUNCHPAD} --allow ${CERB_TOKEN} \
+  --host 127.0.0.1 --port 8787 \
+  --secret-file __HOME__/relay-secret \
+  --state __HOME__/relayer-state.json \
+  --origins ${RELAY_ORIGINS}
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=__HOME__
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target
