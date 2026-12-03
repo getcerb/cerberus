@@ -19,8 +19,6 @@ npm run dev
 
 Build with `npm run build` and run the frontend tests with `npm test` from `site/`.
 
-The project derives from the MIT-licensed [BunkerERC/bunker](https://github.com/BunkerERC/bunker). Original licensing is preserved in `LICENSE`.
-
 ## Learn the technology
 
 Start with [How Cerberus works](docs/TECHNOLOGY.md): one-time signatures, the vault, Montra swaps, signed launches and the limits of protection. $CERB is a standard Montra token; holding it does not turn a wallet into a hash-signature vault.
