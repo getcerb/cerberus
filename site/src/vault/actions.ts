@@ -17,7 +17,7 @@ export async function onEthereum(wallet: Wallet) {
   if (wallet.chainId !== CHAIN_ID) await wallet.switchChain(CHAIN_ID);
 }
 
-/** The bunker's current key, checked against the phrase, and the next one it will rotate to. */
+/** The lockbox's current key, checked against the phrase, and the next one it will rotate to. */
 export async function readKey(vault: Hex, id: Hex, master: Uint8Array) {
   const c = eth();
   const [key, nonceBig] = await c.readContract({ address: vault, abi: vaultAbi, functionName: 'accounts', args: [id] });

@@ -4,7 +4,7 @@ import { useKeys } from './keys';
 import { isPhrase, newPhrase, phraseEntropy } from './pq/phrase';
 import { errText } from './format';
 
-/** Renders children once the bunker phrase is unlocked; otherwise create / open / unlock a saved one. */
+/** Renders children once the lockbox phrase is unlocked; otherwise create / open / unlock a saved one. */
 export default function KeyGate({ children, why }: { children: ReactNode; why?: ReactNode }) {
   const k = useKeys();
   if (k.status === 'ready') return <>{children}</>;

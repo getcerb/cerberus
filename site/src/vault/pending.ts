@@ -15,7 +15,7 @@ interface Signed {
 export interface PendingSend extends Signed {
   kind?: 'send';
   transfers: { token: Hex; to: Hex; amount: string }[];
-  /** ETH paid from the bunker to whoever submits it (the relayer's fee); absent = 0 */
+  /** ETH paid from the lockbox to whoever submits it (the relayer's fee); absent = 0 */
   fee?: string;
 }
 

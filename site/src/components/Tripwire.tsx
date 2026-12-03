@@ -233,10 +233,10 @@ interface Row extends Tok { balance: bigint; allowance: bigint; on: boolean }
 
 function Arm({ tripped, onDone }: { tripped: boolean; onDone: () => void }) {
   const w = useWallet();
-  const [bunker, setCerberus] = useState(lastCerberus);
-  const [bunkerOpen, setCerberusOpen] = useState<boolean | null>(null);
+  const [lockbox, setCerberus] = useState(lastCerberus);
+  const [lockboxOpen, setCerberusOpen] = useState<boolean | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
-  const [reg, setReg] = useState<{ bunker: Hex; tokens: Hex[] } | null>(null);
+  const [reg, setReg] = useState<{ lockbox: Hex; tokens: Hex[] } | null>(null);
   const [nonce, setNonce] = useState<number | null>(null);
   const [anyway, setAnyway] = useState(false);
   const [custom, setCustom] = useState('');
@@ -245,18 +245,18 @@ function Arm({ tripped, onDone }: { tripped: boolean; onDone: () => void }) {
   const [msg, setMsg] = useState('');
   const [tick, setTick] = useState(0);
   const tokens = useMemo(() => [...KNOWN, ...extra], [extra]);
-  const validId = /^0x[0-9a-fA-F]{64}$/.test(bunker.trim());
+  const validId = /^0x[0-9a-fA-F]{64}$/.test(lockbox.trim());
 
-  // is the bunker open in the vault?
+  // is the lockbox open in the vault?
   useEffect(() => {
     setCerberusOpen(null);
     if (!validId || !VAULT) return;
     let dead = false;
-    eth().readContract({ address: VAULT, abi: vaultAbi, functionName: 'accounts', args: [bunker.trim() as Hex] })
+    eth().readContract({ address: VAULT, abi: vaultAbi, functionName: 'accounts', args: [lockbox.trim() as Hex] })
       .then(([key]) => { if (!dead) setCerberusOpen(BigInt(key) !== 0n); })
       .catch(() => {});
     return () => { dead = true; };
-  }, [bunker, validId]);
+  }, [lockbox, validId]);
 
   // wallet balances, approvals, current registration
   useEffect(() => {
@@ -284,9 +284,9 @@ function Arm({ tripped, onDone }: { tripped: boolean; onDone: () => void }) {
         const was = prev.find(p => p.address === t.address);
         return { ...t, balance, allowance, on: was ? was.on : armed.has(t.address.toLowerCase()) || balance > 0n };
       }));
-      setReg(BigInt(b) !== 0n ? { bunker: b, tokens: [...list] } : null);
+      setReg(BigInt(b) !== 0n ? { lockbox: b, tokens: [...list] } : null);
       setNonce(n);
-      if (BigInt(b) !== 0n && !bunker) setCerberus(b);
+      if (BigInt(b) !== 0n && !lockbox) setCerberus(b);
     })().catch(() => {});
     return () => { dead = true; };
   }, [w.address, tokens, tick]);
@@ -306,7 +306,7 @@ function Arm({ tripped, onDone }: { tripped: boolean; onDone: () => void }) {
 
   const chosen = rows.filter(r => r.on);
   const neverSigned = nonce === 0;
-  const canArm = !!w.address && validId && bunkerOpen === true && chosen.length > 0 && chosen.length <= 32 && (!neverSigned || anyway) && !busy;
+  const canArm = !!w.address && validId && lockboxOpen === true && chosen.length > 0 && chosen.length <= 32 && (!neverSigned || anyway) && !busy;
 
   const arm = async () => {
     setMsg('');
@@ -322,8 +322,8 @@ function Arm({ tripped, onDone }: { tripped: boolean; onDone: () => void }) {
         await write(w, { address: r.address, abi: erc20Abi, functionName: 'approve', args: [TW!, maxUint256] });
       }
       setBusy(`Registering your ${B.account}…`);
-      await write(w, { address: TW!, abi: tripwireAbi, functionName: 'register', args: [bunker.trim() as Hex, chosen.map(r => r.address)] });
-      setMsg(`Armed. If the canary ever signs, ${chosen.map(r => r.symbol).join(', ')} can be swept into ${B.account} ${short(bunker.trim(), 6)}.`);
+      await write(w, { address: TW!, abi: tripwireAbi, functionName: 'register', args: [lockbox.trim() as Hex, chosen.map(r => r.address)] });
+      setMsg(`Armed. If the canary ever signs, ${chosen.map(r => r.symbol).join(', ')} can be swept into ${B.account} ${short(lockbox.trim(), 6)}.`);
       setTick(t => t + 1); onDone();
     } catch (e) { setMsg(errText(e)); } finally { setBusy(''); }
   };
@@ -367,7 +367,7 @@ function Arm({ tripped, onDone }: { tripped: boolean; onDone: () => void }) {
           {reg && (
             <div className="tw-armed">
               <span className="tw-state armed"><i />ARMED</span>
-              <span className="mono small">{reg.tokens.length} token{reg.tokens.length === 1 ? '' : 's'} → {B.account} {short(reg.bunker, 6)}</span>
+              <span className="mono small">{reg.tokens.length} token{reg.tokens.length === 1 ? '' : 's'} → {B.account} {short(reg.lockbox, 6)}</span>
             </div>
           )}
           {neverSigned && (
@@ -379,10 +379,10 @@ function Arm({ tripped, onDone }: { tripped: boolean; onDone: () => void }) {
           )}
           <label className="tw-field">
             <span className="stat-l">your {B.account} ID (from the Vault page)</span>
-            <input className="field mono" placeholder="0x… 64 hex characters" value={bunker} onChange={e => setCerberus(e.target.value)} spellCheck={false} />
-            {validId && bunkerOpen === false && <span className="err">This {B.account} is not open yet. Make any deposit to it on the <a href="#vault">Vault</a> page first.</span>}
-            {validId && bunkerOpen === true && <span className="green small">{B.Account} found in the vault.</span>}
-            {!bunker && <span className="dim small">No {B.account} yet? <a href="#vault">Make one on the Vault page</a>: 24 words, made in your browser.</span>}
+            <input className="field mono" placeholder="0x… 64 hex characters" value={lockbox} onChange={e => setCerberus(e.target.value)} spellCheck={false} />
+            {validId && lockboxOpen === false && <span className="err">This {B.account} is not open yet. Make any deposit to it on the <a href="#vault">Vault</a> page first.</span>}
+            {validId && lockboxOpen === true && <span className="green small">{B.Account} found in the vault.</span>}
+            {!lockbox && <span className="dim small">No {B.account} yet? <a href="#vault">Make one on the Vault page</a>: 24 words, made in your browser.</span>}
           </label>
           <div className="tw-tokens">
             {rows.map(r => (

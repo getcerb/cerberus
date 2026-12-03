@@ -1,4 +1,4 @@
-// Post-quantum keys for this tab: the bunker phrase's entropy → XMSS creator identity (1,024 one-time launch keys) +
+// Post-quantum keys for this tab: the lockbox phrase's entropy → XMSS creator identity (1,024 one-time launch keys) +
 // the CerberusVault account of the same phrase. Secrets live in memory only (or sealed with a passcode, if the user asks).
 // The tree of public leaf hashes is cached.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';

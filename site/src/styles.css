@@ -429,7 +429,7 @@ input[type='checkbox'] { accent-color: var(--accent); width: 14px; height: 14px;
 .x-link:hover { color: var(--accent); text-decoration: none; }
 @media (max-width: 760px) { .x-link { font-size: 12px; } }
 
-/* vault: public stats + remembered bunker */
+/* vault: public stats + remembered lockbox */
 .vault-stats { gap: 6px; }
 .vs-head { display: flex; flex-wrap: wrap; gap: 14px 40px; align-items: flex-end; }
 .vs-head > div { display: grid; gap: 2px; }
@@ -474,7 +474,7 @@ input[type='checkbox'] { accent-color: var(--accent); width: 14px; height: 14px;
 @media (max-width: 900px) { .docs { grid-template-columns: minmax(0, 1fr); } .docs-body { min-width: 0; } }
 
 /* =====================================================================
-   v3: brand-led (banner type, bunker photo, logo mark). Overrides above.
+   v3: brand-led (banner type, lockbox photo, logo mark). Overrides above.
    ===================================================================== */
 .mark { display: inline-flex; align-items: center; gap: 10px; font-stretch: 110%; font-variation-settings: 'wdth' 110; font-weight: 900; font-size: 20px; letter-spacing: 0.01em; }
 .mark img { display: block; width: 30px; height: auto; }

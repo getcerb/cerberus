@@ -6,7 +6,6 @@
 // Not covered by this file, on purpose:
 //   - Solidity contract names and domain tags (CerberusVault, CerberusSwap, "CerberusVault.execute.v1", ...). They are
 //     code identifiers baked into bytecode and signatures; rename them before the first deployment if wanted.
-//   - "bunker mode": the name of the practice from the public post the docs link to, not a product name.
 export const B = Object.freeze({
   /** Product name. */
   name: 'Cerberus',

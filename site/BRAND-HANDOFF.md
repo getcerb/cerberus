@@ -8,7 +8,6 @@ Worktree: `/home/codex-dev/workspaces/cerberus-site-20261203`, branch `brand`.
 - Five NEW logo/banner pairs in `brand-explorations/`, with a local comparison page and exact generation prompts. The owner selected Triad (01). Its mint/navy palette, exact outlined wordmark, vector emblem and angular heading style are now applied throughout the site.
 - Compact UI across the site, after the owner's visual audit request: no giant slogan, mobile hero artwork, price ticker or promotional stats strip; quiet interface typography, short tool descriptions and modest spacing.
 - Documentation rewritten for Elysium/HYPE/Montra: fund flow, lockboxes, WOTS key rotation, XMSS launches, CREATE2 order binding, fees, relay restrictions and Tripwire limitations.
-- Legacy October 7 / researcher story, old post links and bunker-mode copy removed from public-facing content. The ETH wallet leaderboard and sample-address shortcuts were removed from the home page. Underlying multi-network scan/transfer functionality remains unchanged; network labels in functional results remain truthful.
 - Domain configured as `https://getcerb.xyz` in `src/brand.js`. Local `.env.production` has `VITE_SITE_URL=https://getcerb.xyz` (ignored by git); set this public variable in the deployment environment as well.
 - Montra metadata points to `https://getcerb.xyz/cerb-coin.png` and the website. Assets are NOT yet publicly hosted by this work.
 - HYPE mark from Montra used for the Elysium WHYPE scanner row. Elysium avatar sourced from a documented mirror; primary-site verification was blocked by HTTP 429. See BRAND-ASSETS.md.
@@ -18,7 +17,6 @@ Worktree: `/home/codex-dev/workspaces/cerberus-site-20261203`, branch `brand`.
 - Final `npm run build`: PASS; existing >500kB chunk warning remains.
 - Final `npm test`: 15/15 PASS.
 - Browser fork flow: 32/32 PASS, covering swaps, expired-order returns, key handling, walletless send/buy, launch, dev bag delivery and coin signature verification. No uncaught page errors; 390px swap UI has no horizontal overflow.
-- The original fork harness used relay port 8795, already occupied by BUNKER. Its run was stopped without changing BUNKER. A temporary verification-only copy used 18794/18795/15195 and the same test logic; it passed and was removed. No tracked launch script was modified.
 - The contracts were compiled with `forge build --skip test` to supply local-fork artifacts; the checkout lacks forge-std, so this is not a fresh Solidity unit-suite run. No Solidity source was changed.
 - Desktop 1440px and phone 390px screenshots captured for ten routes, all with 0px document horizontal overflow. Docs and homepage visually reviewed after the final copy changes; connected swap and coin UI also inspected from the local fork.
 - Latest screenshots: `/home/codex-dev/workspaces/cerberus-brand-tools/triad-screenshots`; fork screenshots and exact test log alongside them.

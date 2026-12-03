@@ -129,14 +129,14 @@ const ago = (s: number) => (s < 90 ? `${Math.max(1, Math.round(s))}s ago` : s < 
 interface DepositRow { id: Hex; token: Hex; amount: bigint; tx: Hex; block: bigint; ts?: number }
 
 function VaultStats({ vault }: { vault: Hex }) {
-  const [s, setS] = useState<{ eth: bigint; bunker: bigint; deposits: DepositRow[]; bunkers: number; withdrawals: number } | null>(null);
+  const [s, setS] = useState<{ eth: bigint; lockbox: bigint; deposits: DepositRow[]; lockboxs: number; withdrawals: number } | null>(null);
   const [err, setErr] = useState(false);
   useEffect(() => {
     let dead = false;
     const load = async () => {
       try {
         const c = eth();
-        const [ethBal, bunkerBal, dep, exe] = await Promise.all([
+        const [ethBal, lockboxBal, dep, exe] = await Promise.all([
           c.getBalance({ address: vault }),
           TOKEN ? c.readContract({ address: TOKEN, abi: erc20Abi, functionName: 'balanceOf', args: [vault] }) : Promise.resolve(0n),
           c.getLogs({ address: vault, event: depositedEvent, fromBlock: VAULT_FROM || 0n, toBlock: 'latest' }),
@@ -147,7 +147,7 @@ function VaultStats({ vault }: { vault: Hex }) {
           .reverse();
         const recent = rows.slice(0, 6);
         await Promise.all(recent.map(async r => { try { r.ts = Number((await c.getBlock({ blockNumber: r.block })).timestamp); } catch { /* time optional */ } }));
-        if (!dead) { setS({ eth: ethBal, bunker: bunkerBal, deposits: rows, bunkers: new Set(rows.map(r => r.id)).size, withdrawals: exe.length }); setErr(false); }
+        if (!dead) { setS({ eth: ethBal, lockbox: lockboxBal, deposits: rows, lockboxs: new Set(rows.map(r => r.id)).size, withdrawals: exe.length }); setErr(false); }
       } catch {
         if (!dead) setErr(true);
       }
@@ -162,8 +162,8 @@ function VaultStats({ vault }: { vault: Hex }) {
     <div className="vault-card vault-stats">
       <div className="vs-head">
         <div><span className="stat-k">{NATIVE} in the vault</span><span className="stat-v">{s ? fmt(s.eth, 18) : '—'}</span></div>
-        <div><span className="stat-k">{B.ticker} in the vault</span><span className="stat-v">{s ? fmt(s.bunker, 18) : '—'}</span></div>
-        <div><span className="stat-k">{B.accounts}</span><span className="stat-v">{s ? s.bunkers : '—'}</span></div>
+        <div><span className="stat-k">{B.ticker} in the vault</span><span className="stat-v">{s ? fmt(s.lockbox, 18) : '—'}</span></div>
+        <div><span className="stat-k">{B.accounts}</span><span className="stat-v">{s ? s.lockboxs : '—'}</span></div>
         <div><span className="stat-k">deposits · withdrawals</span><span className="stat-v">{s ? `${s.deposits.length} · ${s.withdrawals}` : '—'}</span></div>
         <a className="vs-contract mono dim2" href={exAddr(vault)} target="_blank" rel="noreferrer">contract {short(vault, 4)} ↗</a>
       </div>
@@ -187,10 +187,10 @@ function VaultStats({ vault }: { vault: Hex }) {
   );
 }
 
-/** After a reload the bunker is locked (the phrase is never stored), but its public ID is remembered here. */
+/** After a reload the lockbox is locked (the phrase is never stored), but its public ID is remembered here. */
 function LastCerberus({ vault }: { vault: Hex }) {
   const id = lastId();
-  const [bal, setBal] = useState<{ eth: bigint; bunker: bigint } | null>(null);
+  const [bal, setBal] = useState<{ eth: bigint; lockbox: bigint } | null>(null);
   useEffect(() => {
     if (!id) return;
     let dead = false;
@@ -198,14 +198,14 @@ function LastCerberus({ vault }: { vault: Hex }) {
     Promise.all([
       c.readContract({ address: vault, abi: vaultAbi, functionName: 'balanceOf', args: [id, zeroAddress] }),
       TOKEN ? c.readContract({ address: vault, abi: vaultAbi, functionName: 'balanceOf', args: [id, TOKEN] }) : Promise.resolve(0n),
-    ]).then(([e, b]) => { if (!dead) setBal({ eth: e, bunker: b }); }).catch(() => {});
+    ]).then(([e, b]) => { if (!dead) setBal({ eth: e, lockbox: b }); }).catch(() => {});
     return () => { dead = true; };
   }, [id, vault]);
   if (!id) return null;
   return (
     <div className="vault-card vault-last">
       <div className="vault-card-h">Your {B.account} <code className="mono dim2">{short(id, 6)}</code></div>
-      <div className="mono">{bal ? `${fmt(bal.eth, 18)} ${NATIVE}${bal.bunker > 0n ? ` · ${fmt(bal.bunker, 18)} ${B.ticker}` : ''}` : '…'}</div>
+      <div className="mono">{bal ? `${fmt(bal.eth, 18)} ${NATIVE}${bal.lockbox > 0n ? ` · ${fmt(bal.lockbox, 18)} ${B.ticker}` : ''}` : '…'}</div>
       <p className="dim small">Locked. Open it with your 24-word phrase to withdraw.</p>
     </div>
   );
@@ -420,7 +420,7 @@ function Account({ master, vault, startBuy, onLock }: { master: Uint8Array; vaul
       <Deposit vault={vault} id={id} assets={assets} wallet={wallet} onDone={refresh} />
       {acct?.exists && keyOk && swapCfg && (
         <Swap vault={vault} cfg={swapCfg} id={id} master={master} nonce={acct.nonce} assets={assets} held={held} bal={bal} wallet={wallet}
-          relay={relay} launchpad={LAUNCHPAD} bunkerToken={TOKEN} startBuy={startBuy} pending={pending} setPending={setPending} onDone={refresh} />
+          relay={relay} launchpad={LAUNCHPAD} cerbToken={TOKEN} startBuy={startBuy} pending={pending} setPending={setPending} onDone={refresh} />
       )}
       {acct?.exists && keyOk && (
         <Withdraw vault={vault} id={id} master={master} acct={acct} held={held} bal={bal} wallet={wallet} relay={relay}
@@ -532,7 +532,7 @@ function Withdraw({ vault, id, master, acct, held, bal, wallet, relay, pending, 
     setPick(Object.fromEntries(held.map(a => [a.token, { on: true, amount: formatUnits(bal[a.token], a.decimals) }])));
   }, [held, bal]);
 
-  // gasless: the relayer submits and takes its fee, in ETH, from the bunker (the vault's own fee slot)
+  // gasless: the relayer submits and takes its fee, in ETH, from the lockbox (the vault's own fee slot)
   const relayOk = !!relay && !relay.paused && relay.vault.toLowerCase() === vault.toLowerCase();
   const picked = held.filter(a => pick[a.token]?.on);
   const tripGas = (r: RelayInfo) => r.gas.withdraw + picked.reduce((n, a) => n + (a.token === zeroAddress ? r.gas.perEth : r.gas.perToken), 0);
@@ -567,7 +567,7 @@ function Withdraw({ vault, id, master, acct, held, bal, wallet, relay, pending, 
       const c = eth();
       const { key, nonce, nextKey } = await readKey(vault, id, master);
 
-      // the relayer's fee comes out of the bunker's ETH, on top of what is sent
+      // the relayer's fee comes out of the lockbox's ETH, on top of what is sent
       let fee = 0n;
       let trimmed = false;
       if (mode === 'relayer') {

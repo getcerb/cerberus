@@ -1,4 +1,4 @@
-// The 24-word bunker phrase is the ONLY secret. It is not a wallet seed: it never derives an ECDSA key. Its 32 bytes
+// The 24-word lockbox phrase is the ONLY secret. It is not a wallet seed: it never derives an ECDSA key. Its 32 bytes
 // of entropy seed the XMSS creator identity (launch signatures) and the CerberusVault account (dev bags, fees).
 import { entropyToMnemonic, mnemonicToEntropy, validateMnemonic } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english';

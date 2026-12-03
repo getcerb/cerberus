@@ -2,7 +2,7 @@
 # Installs and starts the Cerberus relayer and keeper as USER systemd services (no sudo needed; the codex-dev user
 # has lingering enabled, so they survive logout and reboot). Run ONLY after `node launch/mainnet.mjs deploy --go`.
 #   ops/install-user-services.sh [--dry]
-# The relayer listens on 127.0.0.1:8797 (8787 is taken on this box by another service, 8795 by the BUNKER relayer).
+# The relayer listens on 127.0.0.1:8797 (8787 is taken on this box by another service, 8795 by the existing relayer).
 # To reach it from the hosted site, ops/caddy-route.sh adds an HTTPS route through the running Caddy.
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"

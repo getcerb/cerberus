@@ -160,8 +160,8 @@ async function pendingMoves(pub, tripwire) {
   });
   const pairs = [];
   owners.forEach((o, i) => {
-    const bunker = info[2 * i], tokens = info[2 * i + 1];
-    if (BigInt(bunker) === 0n) return;
+    const lockbox = info[2 * i], tokens = info[2 * i + 1];
+    if (BigInt(lockbox) === 0n) return;
     for (const t of tokens) pairs.push([o, t]);
   });
   const reads = await pub.multicall({

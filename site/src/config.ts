@@ -26,8 +26,6 @@ export const VAULT_ADDRESS = addr('VITE_VAULT_ADDRESS');
 /** Elysium block the vault was deployed in (log scans start here). */
 export const VAULT_BLOCK = block('VITE_VAULT_BLOCK');
 
-/** The public post that coined "bunker mode" (a third party's post, not ours). */
-export const DRAKE_TWEET = 'https://x.com/drakefjustin/status/2107837081313505768';
 
 /** Official X account and source repo: set in brand.js once they exist under the product's name. */
 export const X_URL: string | null = B.xUrl;

@@ -63,9 +63,9 @@ export function SendMode({ mode, setMode, relay, why }: { mode: 'relayer' | 'wal
   );
 }
 
-export default function Swap({ vault, cfg, id, master, nonce, assets, held, bal, wallet, relay, launchpad, bunkerToken, startBuy, pending, setPending, onDone }: {
+export default function Swap({ vault, cfg, id, master, nonce, assets, held, bal, wallet, relay, launchpad, cerbToken, startBuy, pending, setPending, onDone }: {
   vault: Hex; cfg: SwapConfig; id: Hex; master: Uint8Array; nonce: number; assets: Asset[]; held: Asset[]; bal: Record<string, bigint>;
-  wallet: Wallet; relay: RelayInfo | null; launchpad: Hex | null; bunkerToken: Hex | null; startBuy?: Hex | null;
+  wallet: Wallet; relay: RelayInfo | null; launchpad: Hex | null; cerbToken: Hex | null; startBuy?: Hex | null;
   pending: Pending | null; setPending: (p: Pending | null) => void; onDone: () => void;
 }) {
   const prices = usePrices();
@@ -110,12 +110,12 @@ export default function Swap({ vault, cfg, id, master, nonce, assets, held, bal,
   const buyable = useMemo(() => {
     const out: Asset[] = [];
     const add = (a: Asset) => { if (a.token !== ETH && !out.some(x => x.token.toLowerCase() === a.token.toLowerCase())) out.push(a); };
-    if (bunkerToken) add({ token: bunkerToken, symbol: `${B.ticker}`, decimals: 18 });
+    if (cerbToken) add({ token: cerbToken, symbol: `${B.ticker}`, decimals: 18 });
     coins.forEach(add);
     assets.filter(a => !['WETH', 'stETH'].includes(a.symbol)).forEach(add);
     extra.forEach(add);
     return out;
-  }, [assets, coins, extra, bunkerToken]);
+  }, [assets, coins, extra, cerbToken]);
   const sellable = useMemo(() => held.filter(a => a.token !== ETH), [held]);
   const list = side === 'buy' ? buyable : sellable;
   const asset = list.find(a => a.token === token) ?? null;

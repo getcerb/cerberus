@@ -1,7 +1,7 @@
 // Orders, routes and quotes for CerberusSwap (contracts/src/CerberusSwap.sol). Pure JS so the site and the node tests
 // share one implementation.
 //
-// An order is tied to the bunker's hash signature through an address: the vault is told to pay the order's "box",
+// An order is tied to the lockbox's hash signature through an address: the vault is told to pay the order's "box",
 // and the box address is a hash of the whole order (CREATE2 of a minimal proxy, salt = orderHash). Everything here
 // must match the contract byte for byte.
 //
@@ -136,7 +136,7 @@ export async function quoteAll(client, { tokenIn, tokenOut, amountIn }) {
 
 // ------------------------------------------------------------------ amounts
 
-/** Buying: of `amountIn` ETH leaving the bunker, the fee and the tip come off first; the rest is swapped. */
+/** Buying: of `amountIn` ETH leaving the lockbox, the fee and the tip come off first; the rest is swapped. */
 export function buySplit(amountIn, tip, feeBps) {
   const fee = (amountIn * BigInt(feeBps)) / 10000n;
   return { fee, spend: amountIn - fee - tip };

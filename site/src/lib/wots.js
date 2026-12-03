@@ -8,7 +8,7 @@
 //   sig[i]   = secret_i advanced `digit_i` steps; public end_i = secret_i advanced 15 steps
 //   key hash = keccak256(end_0 || ... || end_66)
 // Secrets (client only):
-//   master       = keccak256("CERBERUS/WOTS/v1" || 32-byte entropy of the 24-word bunker phrase)
+//   master       = keccak256("CERBERUS/WOTS/v1" || 32-byte entropy of the 24-word lockbox phrase)
 //   secret(k, i) = keccak256(master || uint32(k) || uint8(i))      k = key index = the account nonce
 //   account id   = key hash of index 0
 import { B } from '../brand.js';
@@ -20,7 +20,7 @@ export const CHAINS = 67;
 const W = 15; // last step index (w = 16)
 const TAG = keccak256(toBytes('CerberusVault.execute.v1'));
 
-/** A new 24-word bunker phrase from 32 bytes of browser/node crypto randomness. */
+/** A new 24-word lockbox phrase from 32 bytes of browser/node crypto randomness. */
 export function newPhrase() {
   const entropy = new Uint8Array(32);
   globalThis.crypto.getRandomValues(entropy);

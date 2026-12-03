@@ -18,15 +18,15 @@
 // deploy: CerberusSwap(vault, Universal Router, platform, fee) from DIR/owner.txt. The fee is fixed forever.
 //   Address saved to DIR/swap.json.
 // collect: swap fees are pushed to the platform wallet with every swap. This only sends what could not be pushed.
-// relayer: a small HTTP service with a hot wallet that only pays gas. It submits signed bunker withdrawals and
-//   bunker swaps for people who have no funded wallet, and is paid by the fee / tip inside the signed message. It
+// relayer: a small HTTP service with a hot wallet that only pays gas. It submits signed lockbox withdrawals and
+//   lockbox swaps for people who have no funded wallet, and is paid by the fee / tip inside the signed message. It
 //   can not change a recipient, an amount or a route: everything is fixed by the hash signature. Anyone else could
 //   submit the same message, so nobody depends on it.
 //     GET  /info   what it charges right now
 //     POST /relay  {kind:'withdraw', id, nonce, transfers, fee, nextKey, sig}
 //                  {kind:'swap', order, nextKey, sig, commands, inputs}
 //   A swap it accepted is watched until it lands: if the price moves away, the same signature is sent again after
-//   the order's deadline, which hands the funds back and frees the bunker's key.
+//   the order's deadline, which hands the funds back and frees the lockbox's key.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -290,14 +290,14 @@ async function relayer() {
   const maxBase = parseGwei(opt('max-gwei', '5'));
   const minBalance = parseEther(opt('min-balance', '0.01'));
   // An expired order that can not pay a tip (its input is a token) is handed back at the relayer's own cost, so the
-  // bunker's key is not left hanging. That is a gift, so it is rationed: a ceiling per trip, per bunker and per hour.
+  // lockbox's key is not left hanging. That is a gift, so it is rationed: a ceiling per trip, per lockbox and per hour.
   const freeCap = parseEther(opt('free-cap', '0.0005'));
   const freeDay = Number(opt('free-per-day', '3'));
   const freeHour = Number(opt('free-per-hour', '10'));
   const minTip = parseGwei(opt('min-tip-gwei', '0'));
   const maxTip = parseGwei(opt('tip-gwei', '0.1'));
   const rateIp = Number(opt('rate-ip', '12')); // relay posts per minute from one address
-  const rateId = Number(opt('rate-id', '6')); // ...and for one bunker
+  const rateId = Number(opt('rate-id', '6')); // ...and for one lockbox
 
   if ((await pub.readContract({ address: swap, abi: SWAP_ABI, functionName: 'VAULT' })).toLowerCase() !== vault.toLowerCase())
     throw new Error('that CerberusSwap is not for this vault');

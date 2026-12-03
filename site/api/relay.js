@@ -1,7 +1,7 @@
 // Same-origin door to the gasless relayer (launch/swap.mjs relayer). The relayer box only answers requests that
 // carry the shared key, so its address stays out of the page and nobody can reach it around this function.
 //   GET  /api/relay  -> what it charges right now
-//   POST /api/relay  -> a signed bunker message to submit
+//   POST /api/relay  -> a signed lockbox message to submit
 // Env: RELAY_UPSTREAM (http://host:port), RELAY_SECRET.
 export default async function handler(req, res) {
   const up = process.env.RELAY_UPSTREAM;

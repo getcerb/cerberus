@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Hex } from 'viem';
 import { RELAY_URL } from '../config';
 
-// The gasless relayer: a small service with a hot wallet that submits a signed bunker message and is paid by the
+// The gasless relayer: a small service with a hot wallet that submits a signed lockbox message and is paid by the
 // fee inside that message. It can not change a recipient, an amount or a route, and anyone else could submit the
 // same message, so nothing here depends on it.
 

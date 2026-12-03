@@ -10,7 +10,7 @@ Scope: `launchpad/contracts/src/CerberusLaunchpad.sol` (rewritten for this port)
 
 The diff against upstream is names only: contract and interface names, the four domain strings
 (`CerberusVault.execute.v1`, `CerberusSwap.order.v1`, `CerberusTripwire.claim.v1`, `CERBERUS/TRIPWIRE/CANARY/v1`),
-`bunkerOf` -> `accountOf`, `BunkerNotOpen` -> `AccountNotOpen`, and comments. No logic changed. Consequences checked:
+account accessors, error names, and comments. No logic changed. Consequences checked:
 
 - New domain strings mean signatures made for the upstream deployment are not valid here, and the canary is a new
   address (`0x98D6fCcC31558a1d8B68aE097d56284fe1F50E66`, counter 2), recomputed off-chain in `launch/mainnet.mjs` and

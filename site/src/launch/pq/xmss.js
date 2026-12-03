@@ -6,7 +6,7 @@
 //   node        N(h, j, l, r)    = keccak256(seed ‖ u8 h ‖ u32 j ‖ l ‖ r)                  101 bytes
 //   digits      64 nibbles of the digest (msb first) + 3 nibbles of sum(15 - d) (msb first)
 //
-// Secrets (client only, from the 32-byte entropy of the 24-word bunker phrase; CerberusVault keys use "CERBERUS/WOTS/v1"):
+// Secrets (client only, from the 32-byte entropy of the 24-word lockbox phrase; CerberusVault keys use "CERBERUS/WOTS/v1"):
 //   master       = keccak256("CERBERUS/XMSS/v1" ‖ entropy)
 //   seed         = keccak256(master ‖ "seed")                      public
 //   sk(leaf, i)  = keccak256(master ‖ u32 leaf ‖ u8 i)              secret chain start

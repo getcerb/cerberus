@@ -189,7 +189,7 @@ contract CerberusSwapForkTest is Test {
         r.inputs[0] = abi.encode(abi.encodePacked(uint8(0x0b), uint8(0x06), uint8(0x0f)), p); // SETTLE, SWAP_IN_SINGLE, TAKE_ALL
     }
 
-    function _bunkerRoute(bool buy) internal pure returns (Route memory) {
+    function _vaultRoute(bool buy) internal pure returns (Route memory) {
         return buy ? _v4(ETH, COIN) : _v4(COIN, ETH);
     }
 
@@ -205,7 +205,7 @@ contract CerberusSwapForkTest is Test {
     }
 
     function _buyCoin(uint256 ethIn) internal returns (uint256 out) {
-        Route memory r = _bunkerRoute(true);
+        Route memory r = _vaultRoute(true);
         CerberusSwap.Order memory o = _order(ETH, COIN, ethIn, 1, 0, r);
         uint256 b0 = VAULT.balanceOf(id, COIN);
         _run(o, r, funder);
@@ -215,7 +215,7 @@ contract CerberusSwapForkTest is Test {
     // ------------------------------------------------------------------ swaps
 
     function test_buy_montra_coin() public {
-        Route memory r = _bunkerRoute(true);
+        Route memory r = _vaultRoute(true);
         CerberusSwap.Order memory o = _order(ETH, COIN, 1 ether, 1, 0, r);
         (bytes32 nextKey, bytes32[67] memory sig) = _sign(o);
         uint256 urCoin = IERC20(COIN).balanceOf(address(UR));
@@ -239,7 +239,7 @@ contract CerberusSwapForkTest is Test {
 
     /// Dry run: the net ETH a sell of `amount` COIN credits right now.
     function _probeSell(uint256 amount, uint256 tip) internal returns (uint256 net) {
-        Route memory r = _bunkerRoute(false);
+        Route memory r = _vaultRoute(false);
         uint256 snap = vm.snapshotState();
         uint256 e0 = VAULT.balanceOf(id, ETH);
         _run(_order(COIN, ETH, amount, 1, tip, r), r, relayer);
@@ -251,7 +251,7 @@ contract CerberusSwapForkTest is Test {
         uint256 bought = _buyCoin(1 ether);
         uint256 tip = 0.001 ether;
         uint256 net = _probeSell(bought / 2, tip);
-        Route memory r = _bunkerRoute(false);
+        Route memory r = _vaultRoute(false);
         CerberusSwap.Order memory o = _order(COIN, ETH, bought / 2, net, tip, r); // demand exactly what the pool gives
         (bytes32 nextKey, bytes32[67] memory sig) = _sign(o);
         uint256 p0 = platform.balance;
@@ -272,7 +272,7 @@ contract CerberusSwapForkTest is Test {
     function test_sell_oneWeiTooGreedy_changesNothing() public {
         uint256 bought = _buyCoin(1 ether);
         uint256 net = _probeSell(bought / 2, 0);
-        Route memory r = _bunkerRoute(false);
+        Route memory r = _vaultRoute(false);
         CerberusSwap.Order memory o = _order(COIN, ETH, bought / 2, net + 1, 0, r);
         (bytes32 nextKey, bytes32[67] memory sig) = _sign(o);
         vm.prank(relayer);
@@ -362,7 +362,7 @@ contract CerberusSwapForkTest is Test {
     }
 
     function test_anyoneMaySubmit_andGetsTheTip() public {
-        Route memory r = _bunkerRoute(true);
+        Route memory r = _vaultRoute(true);
         CerberusSwap.Order memory o = _order(ETH, COIN, 1 ether, 1, 0.002 ether, r);
         address stranger = makeAddr("cerberus-swap-stranger-7c1");
         _run(o, r, stranger);
@@ -374,7 +374,7 @@ contract CerberusSwapForkTest is Test {
     // ------------------------------------------------------------------ tampering
 
     function test_changedRoute_reverts() public {
-        Route memory r = _bunkerRoute(true);
+        Route memory r = _vaultRoute(true);
         CerberusSwap.Order memory o = _order(ETH, COIN, 1 ether, 1, 0, r);
         (bytes32 nextKey, bytes32[67] memory sig) = _sign(o);
         Route memory evil = _v4(ETH, OTHER);
@@ -383,7 +383,7 @@ contract CerberusSwapForkTest is Test {
     }
 
     function test_changedOrder_breaksTheSignature() public {
-        Route memory r = _bunkerRoute(true);
+        Route memory r = _vaultRoute(true);
         CerberusSwap.Order memory o = _order(ETH, COIN, 1 ether, 1e24, 0, r);
         (bytes32 nextKey, bytes32[67] memory sig) = _sign(o);
 
@@ -415,7 +415,7 @@ contract CerberusSwapForkTest is Test {
     }
 
     function test_swapSignatureIsUselessOutsideCerberusSwap() public {
-        Route memory r = _bunkerRoute(true);
+        Route memory r = _vaultRoute(true);
         CerberusSwap.Order memory o = _order(ETH, COIN, 1 ether, 1, 0, r);
         (bytes32 nextKey, bytes32[67] memory sig) = _sign(o);
         ICerberusVault.Transfer[] memory t = new ICerberusVault.Transfer[](1);
@@ -429,7 +429,7 @@ contract CerberusSwapForkTest is Test {
     }
 
     function test_badOrders() public {
-        Route memory r = _bunkerRoute(true);
+        Route memory r = _vaultRoute(true);
         CerberusSwap.Order memory o = _order(ETH, ETH, 1 ether, 1, 0, r);
         (bytes32 nextKey, bytes32[67] memory sig) = _sign(o);
         vm.expectRevert(CerberusSwap.BadOrder.selector);
@@ -459,7 +459,7 @@ contract CerberusSwapForkTest is Test {
     // ------------------------------------------------------------------ who may submit
 
     function test_submitterLock_onlyTheNamedAddressSwaps_anyoneHandsBack() public {
-        Route memory r = _bunkerRoute(true);
+        Route memory r = _vaultRoute(true);
         CerberusSwap.Order memory o = _order(ETH, COIN, 1 ether, 1, 0.001 ether, r);
         o.submitter = relayer;
         (bytes32 nextKey, bytes32[67] memory sig) = _sign(o);
@@ -488,7 +488,7 @@ contract CerberusSwapForkTest is Test {
     }
 
     function test_submitterIsPartOfTheSignedOrder() public {
-        Route memory r = _bunkerRoute(true);
+        Route memory r = _vaultRoute(true);
         CerberusSwap.Order memory o = _order(ETH, COIN, 1 ether, 1, 0.001 ether, r);
         o.submitter = relayer;
         (bytes32 nextKey, bytes32[67] memory sig) = _sign(o);
@@ -499,7 +499,7 @@ contract CerberusSwapForkTest is Test {
 
     /// A deadline further away than MAX_LIFE can not freeze the account: the order is returnable straight away.
     function test_farDeadline_isOnlyReturnable() public {
-        Route memory r = _bunkerRoute(true);
+        Route memory r = _vaultRoute(true);
         CerberusSwap.Order memory o = _order(ETH, COIN, 1 ether, type(uint256).max, 0, r);
         o.deadline = type(uint64).max;
         (bytes32 nextKey, bytes32[67] memory sig) = _sign(o);
@@ -519,7 +519,7 @@ contract CerberusSwapForkTest is Test {
     // ------------------------------------------------------------------ after the deadline
 
     function test_expired_ethOrder_handsEverythingBack() public {
-        Route memory r = _bunkerRoute(true);
+        Route memory r = _vaultRoute(true);
         CerberusSwap.Order memory o = _order(ETH, COIN, 1 ether, type(uint256).max, 0.001 ether, r);
         (bytes32 nextKey, bytes32[67] memory sig) = _sign(o);
 
@@ -549,7 +549,7 @@ contract CerberusSwapForkTest is Test {
 
     function test_expired_tokenOrder_handsTokensBack_noTip() public {
         uint256 bought = _buyCoin(1 ether);
-        Route memory r = _bunkerRoute(false);
+        Route memory r = _vaultRoute(false);
         CerberusSwap.Order memory o = _order(COIN, ETH, bought, type(uint128).max, 0.001 ether, r);
         (bytes32 nextKey, bytes32[67] memory sig) = _sign(o);
         vm.warp(o.deadline + 1);
@@ -580,7 +580,7 @@ contract CerberusSwapForkTest is Test {
 
     /// For every gas limit the submitter can pick, a post-deadline run either reverts or returns the funds in full.
     function test_expired_lowGasCanNotStrand() public {
-        Route memory r = _bunkerRoute(true);
+        Route memory r = _vaultRoute(true);
         CerberusSwap.Order memory o = _order(ETH, COIN, 1 ether, 1, 0, r);
         (bytes32 nextKey, bytes32[67] memory sig) = _sign(o);
         vm.warp(o.deadline + 1);
@@ -748,7 +748,7 @@ contract CerberusSwapForkTest is Test {
     }
 
     function test_rescue_returnsStrayFundsOfAnyToken() public {
-        Route memory r = _bunkerRoute(true);
+        Route memory r = _vaultRoute(true);
         CerberusSwap.Order memory o = _order(ETH, COIN, 1 ether, 1, 0, r);
         address box = swap.boxOf(o);
         vm.deal(box, 0.3 ether); // somebody sends ETH to a box that was never used
@@ -774,7 +774,7 @@ contract CerberusSwapForkTest is Test {
     // ------------------------------------------------------------------ box
 
     function test_box_onlySwapCanSweep() public {
-        Route memory r = _bunkerRoute(true);
+        Route memory r = _vaultRoute(true);
         CerberusSwap.Order memory o = _order(ETH, COIN, 1 ether, 1, 0, r);
         address box = swap.boxOf(o);
         assertEq(box.code.length, 0, "no code before first use");
@@ -790,7 +790,7 @@ contract CerberusSwapForkTest is Test {
     }
 
     function test_boxAddress_dependsOnEveryField() public view {
-        Route memory r = _bunkerRoute(true);
+        Route memory r = _vaultRoute(true);
         CerberusSwap.Order memory o = _order(ETH, COIN, 1 ether, 1, 0, r);
         address a = swap.boxOf(o);
         CerberusSwap.Order memory x = _order(ETH, COIN, 1 ether, 1, 0, r); // a copy, not an alias
@@ -832,9 +832,9 @@ contract CerberusSwapForkTest is Test {
         // owed fees are never handed to the next swapper
         p.set(false);
         _buyCoin(1 ether);
-        uint256 bunkerBefore = VAULT.balanceOf(id, ETH);
+        uint256 vaultBefore = VAULT.balanceOf(id, ETH);
         _buyCoin(1 ether);
-        assertEq(VAULT.balanceOf(id, ETH), bunkerBefore - 1 ether);
+        assertEq(VAULT.balanceOf(id, ETH), vaultBefore - 1 ether);
         assertEq(swap.owed(), 0.01 ether);
     }
 
@@ -850,7 +850,7 @@ contract CerberusSwapForkTest is Test {
     }
 
     function test_handBack_onlySelf() public {
-        Route memory r = _bunkerRoute(true);
+        Route memory r = _vaultRoute(true);
         CerberusSwap.Order memory o = _order(ETH, COIN, 1 ether, 1, 0, r);
         vm.expectRevert(CerberusSwap.NotSelf.selector);
         swap.handBack(o, address(this));
@@ -859,7 +859,7 @@ contract CerberusSwapForkTest is Test {
     function testFuzz_buyThenSell_neverLeavesDust(uint256 ethIn, uint256 tip) public {
         ethIn = bound(ethIn, 0.001 ether, 5 ether);
         tip = bound(tip, 0, ethIn / 4);
-        Route memory r = _bunkerRoute(true);
+        Route memory r = _vaultRoute(true);
         CerberusSwap.Order memory o = _order(ETH, COIN, ethIn, 1, tip, r);
         _run(o, r, relayer);
         uint256 fee = (ethIn * FEE_BPS) / 10_000;
@@ -869,7 +869,7 @@ contract CerberusSwapForkTest is Test {
         _assertClean(o);
 
         uint256 held = VAULT.balanceOf(id, COIN);
-        r = _bunkerRoute(false);
+        r = _vaultRoute(false);
         o = _order(COIN, ETH, held, 1, 0, r);
         _run(o, r, relayer);
         assertEq(VAULT.balanceOf(id, COIN), 0);
